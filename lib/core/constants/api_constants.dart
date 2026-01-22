@@ -1,6 +1,5 @@
 class ApiConstants {
   static const String baseUrl = 'https://dharaifooddelivery.in';
-  static const String socketUrl = 'https://dharaifooddelivery.in:443';
 
   // Auth Endpoints
   static const String sendOtp = '/customer/auth/send-otp';

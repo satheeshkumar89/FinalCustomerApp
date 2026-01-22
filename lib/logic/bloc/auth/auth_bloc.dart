@@ -3,7 +3,6 @@ import '../../../data/repositories/auth_repository.dart';
 import '../../../data/repositories/notification_repository.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/services/push_notification_service.dart';
-import '../../../core/services/socket_service.dart';
 
 import 'auth_event.dart';
 import 'auth_state.dart';
@@ -51,9 +50,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           );
 
           emit(AuthAuthenticated(token, response.data!));
-
-          // Initialize SocketService
-          SocketService().initialize();
 
           // Register FCM token if authenticated
           _registerNotificationToken(token);
@@ -118,9 +114,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         print('✅ Token saved to storage, user authenticated');
         emit(AuthAuthenticated(token, response.data!.customer));
 
-        // Initialize SocketService
-        SocketService().initialize();
-
         // Register FCM token
         _registerNotificationToken(token);
       } else {
@@ -141,9 +134,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       // Clear stored auth data regardless of API response
       await _storageService.clearAuthData();
-
-      // Disconnect SocketService
-      SocketService().disconnect();
 
       if (response.success) {
         print('✅ User logged out, storage cleared');

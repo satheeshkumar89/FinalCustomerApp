@@ -24,10 +24,11 @@ class OrderHistoryModel {
       status: json['status'] ?? '',
       totalAmount: double.tryParse(json['total_amount'].toString()) ?? 0.0,
       createdAt: json['created_at'] ?? '',
-      items: (json['items'] as List?)
-              ?.map((e) => OrderHistoryItem.fromJson(e))
-              .toList() ??
-          [],
+      items: json['items'] is List
+          ? (json['items'] as List)
+              .map((e) => OrderHistoryItem.fromJson(e))
+              .toList()
+          : [],
       restaurant: OrderHistoryRestaurant.fromJson(json['restaurant'] ?? {}),
     );
   }

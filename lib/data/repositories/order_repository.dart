@@ -45,8 +45,16 @@ class OrderRepository {
     }
     return await _apiClient.get<List<OrderHistoryModel>>(
       ApiConstants.placeOrder,
-      fromJson: (json) =>
-          (json as List).map((e) => OrderHistoryModel.fromJson(e)).toList(),
+      fromJson: (json) {
+        if (json is List) {
+          return json.map((e) => OrderHistoryModel.fromJson(e)).toList();
+        } else if (json is Map<String, dynamic> && json.containsKey('orders')) {
+          return (json['orders'] as List)
+              .map((e) => OrderHistoryModel.fromJson(e))
+              .toList();
+        }
+        return [];
+      },
     );
   }
 

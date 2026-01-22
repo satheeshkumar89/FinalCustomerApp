@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../data/repositories/order_repository.dart';
 import '../../../core/services/push_notification_service.dart';
-import '../../../core/services/socket_service.dart';
 import '../../../core/services/storage_service.dart';
 
 import 'order_event.dart';
@@ -12,7 +11,6 @@ import 'order_state.dart';
 class OrderBloc extends Bloc<OrderEvent, OrderState> {
   final OrderRepository _orderRepository;
   StreamSubscription? _notificationSubscription;
-  StreamSubscription? _socketSubscription;
 
   OrderBloc({OrderRepository? orderRepository})
       : _orderRepository = orderRepository ?? OrderRepository(),
@@ -23,7 +21,6 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     on<RepeatOrderEvent>(_onRepeatOrder);
     on<LoadOrderDetailsEvent>(_onLoadOrderDetails);
     on<NotificationOrderUpdateEvent>(_onNotificationOrderUpdate);
-    on<SocketOrderUpdateEvent>(_onSocketOrderUpdate);
 
     // Listen to FCM notifications
     _notificationSubscription =
@@ -39,37 +36,12 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
         add(NotificationOrderUpdateEvent(message.data));
       }
     });
-
-    // Listen to Socket updates
-    _socketSubscription = SocketService().orderUpdates.listen((data) {
-      add(SocketOrderUpdateEvent(data));
-    });
   }
 
   @override
   Future<void> close() {
     _notificationSubscription?.cancel();
-    _socketSubscription?.cancel();
     return super.close();
-  }
-
-  Future<void> _onSocketOrderUpdate(
-    SocketOrderUpdateEvent event,
-    Emitter<OrderState> emit,
-  ) async {
-    print("🔌 Socket Order Update: ${event.data}");
-
-    // Standardize order ID extraction
-    final orderData = event.data['order'];
-    final dynamic rawOrderId =
-        orderData != null ? orderData['id'] : event.data['order_id'];
-
-    if (rawOrderId != null) {
-      final int? orderId = int.tryParse(rawOrderId.toString());
-      if (orderId != null) {
-        await _handleOrderUpdate(orderId);
-      }
-    }
   }
 
   Future<void> _onNotificationOrderUpdate(
@@ -159,7 +131,6 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     TrackOrderEvent event,
     Emitter<OrderState> emit,
   ) async {
-    // Don't emit loading if it's a socket update (silent refresh)
     // We can check if state is already OrderTrackingState
     if (state is! OrderTrackingState) {
       emit(OrderLoading());

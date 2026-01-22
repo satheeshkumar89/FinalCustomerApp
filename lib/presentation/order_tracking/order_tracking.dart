@@ -64,24 +64,24 @@ class _OrderTrackingState extends State<OrderTracking> {
       {
         "name": "Paneer Butter Masala",
         "quantity": 2,
-        "price": "\$12.99",
+        "price": "₹12.99",
       },
       {
         "name": "Garlic Naan",
         "quantity": 4,
-        "price": "\$3.99",
+        "price": "₹3.99",
       },
       {
         "name": "Gulab Jamun",
         "quantity": 1,
-        "price": "\$4.99",
+        "price": "₹4.99",
       },
     ],
     "billAmount": {
-      "subtotal": "\$34.96",
-      "deliveryFee": "\$2.00",
-      "taxes": "\$2.80",
-      "total": "\$39.76",
+      "subtotal": "₹34.96",
+      "deliveryFee": "₹2.00",
+      "taxes": "₹2.80",
+      "total": "₹39.76",
     },
     "timeline": [
       {
@@ -354,7 +354,7 @@ class _OrderTrackingState extends State<OrderTracking> {
                 .map((item) => {
                       "name": item.name,
                       "quantity": item.quantity,
-                      "price": "\$${item.price}",
+                      "price": "₹${item.price}",
                     })
                 .toList();
           });

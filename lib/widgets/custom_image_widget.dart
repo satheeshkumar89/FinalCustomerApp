@@ -121,6 +121,9 @@ class CustomImageWidget extends StatelessWidget {
         width: width,
         fit: fit ?? BoxFit.cover,
         semanticLabel: semanticLabel ?? 'Placeholder image',
+        errorBuilder: (context, error, stackTrace) {
+          return const Center(child: Icon(Icons.error));
+        },
       );
     }
 
@@ -139,6 +142,12 @@ class CustomImageWidget extends StatelessWidget {
                     this.color ?? Colors.transparent, BlendMode.srcIn)
                 : null,
             semanticsLabel: semanticLabel,
+            placeholderBuilder: (context) => Image.asset(
+              placeHolder,
+              height: height,
+              width: width,
+              fit: fit ?? BoxFit.cover,
+            ),
           ),
         );
       case ImageType.file:
@@ -149,6 +158,12 @@ class CustomImageWidget extends StatelessWidget {
           fit: fit ?? BoxFit.cover,
           color: color,
           semanticLabel: semanticLabel,
+          errorBuilder: (context, error, stackTrace) => Image.asset(
+            placeHolder,
+            height: height,
+            width: width,
+            fit: fit ?? BoxFit.cover,
+          ),
         );
       case ImageType.network:
         return CachedNetworkImage(
@@ -184,6 +199,13 @@ class CustomImageWidget extends StatelessWidget {
           fit: fit ?? BoxFit.cover,
           color: color,
           semanticLabel: semanticLabel,
+          errorBuilder: (context, error, stackTrace) => Image.asset(
+            placeHolder,
+            height: height,
+            width: width,
+            fit: fit ?? BoxFit.cover,
+            semanticLabel: semanticLabel,
+          ),
         );
     }
   }

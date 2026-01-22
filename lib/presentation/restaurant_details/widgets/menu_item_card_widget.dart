@@ -36,7 +36,10 @@ class MenuItemCardWidget extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Veg/Non-veg indicator
-                  Row(
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 2.w,
+                    runSpacing: 1.h,
                     children: [
                       Container(
                         padding: EdgeInsets.all(1.w),
@@ -58,7 +61,6 @@ class MenuItemCardWidget extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(width: 2.w),
                       if (item["isBestseller"] as bool)
                         Container(
                           padding: EdgeInsets.symmetric(

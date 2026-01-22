@@ -43,9 +43,3 @@ class NotificationOrderUpdateEvent extends OrderEvent {
 
   NotificationOrderUpdateEvent(this.data);
 }
-
-class SocketOrderUpdateEvent extends OrderEvent {
-  final Map<String, dynamic> data;
-
-  SocketOrderUpdateEvent(this.data);
-}

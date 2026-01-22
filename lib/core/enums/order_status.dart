@@ -5,6 +5,7 @@ enum OrderStatus {
   READY,
   ASSIGNED,
   REACHED_RESTAURANT,
+  HANDED_OVER,
   PICKED_UP,
   DELIVERED,
   CANCELLED,
@@ -29,6 +30,8 @@ class OrderStatusHelper {
         return OrderStatus.ASSIGNED;
       case 'REACHED_RESTAURANT':
         return OrderStatus.REACHED_RESTAURANT;
+      case 'HANDED_OVER':
+        return OrderStatus.HANDED_OVER;
       case 'PICKED_UP':
       case 'ON_THE_WAY':
         return OrderStatus.PICKED_UP;
@@ -50,15 +53,17 @@ class OrderStatusHelper {
       case OrderStatus.CONFIRMED:
         return 'Order Confirmed';
       case OrderStatus.PREPARING:
-        return 'Being prepared';
+        return 'Preparing';
       case OrderStatus.READY:
-        return 'Food ready';
+        return 'Food Ready';
       case OrderStatus.ASSIGNED:
-        return 'Delivery assigned';
+        return 'Partner Assigned';
       case OrderStatus.REACHED_RESTAURANT:
-        return 'Picking up';
+        return 'Partner at Restaurant';
+      case OrderStatus.HANDED_OVER:
+        return 'Handed Over';
       case OrderStatus.PICKED_UP:
-        return 'On the way!';
+        return 'Out for Delivery';
       case OrderStatus.DELIVERED:
         return 'Delivered';
       case OrderStatus.CANCELLED:
@@ -69,21 +74,23 @@ class OrderStatusHelper {
   static String getStatusDescription(OrderStatus status) {
     switch (status) {
       case OrderStatus.PENDING:
-        return 'Waiting for restaurant confirmation';
+        return 'Waiting for restaurant...';
       case OrderStatus.CONFIRMED:
-        return 'Your order has been confirmed';
+        return 'Order confirmed! 🎉';
       case OrderStatus.PREPARING:
-        return 'Restaurant is preparing your delicious food';
+        return 'Chef is preparing your food 👨‍🍳';
       case OrderStatus.READY:
-        return 'Your food is ready for pickup';
+        return 'Food is ready for pickup! 🛍️';
       case OrderStatus.ASSIGNED:
-        return 'Delivery partner assigned';
+        return 'Partner assigned to your order 🛵';
+      case OrderStatus.HANDED_OVER:
+        return 'Food handed over to partner.';
       case OrderStatus.REACHED_RESTAURANT:
-        return 'Delivery partner is picking up your order';
+        return 'Partner is at the restaurant.';
       case OrderStatus.PICKED_UP:
-        return 'Order is on the way!';
+        return 'Partner is on the way! 🛵';
       case OrderStatus.DELIVERED:
-        return 'Enjoy your meal!';
+        return 'Enjoy your meal! 🍽️';
       case OrderStatus.CANCELLED:
         return 'Your order has been cancelled';
     }
@@ -94,17 +101,19 @@ class OrderStatusHelper {
       case OrderStatus.PENDING:
         return 10;
       case OrderStatus.CONFIRMED:
-        return 25;
+        return 20;
       case OrderStatus.PREPARING:
-        return 40;
+        return 35;
       case OrderStatus.READY:
-        return 55;
+        return 50;
       case OrderStatus.ASSIGNED:
-        return 70;
+        return 65;
+      case OrderStatus.HANDED_OVER:
+        return 75;
       case OrderStatus.REACHED_RESTAURANT:
-        return 80;
+        return 85;
       case OrderStatus.PICKED_UP:
-        return 90;
+        return 95;
       case OrderStatus.DELIVERED:
         return 100;
       case OrderStatus.CANCELLED:

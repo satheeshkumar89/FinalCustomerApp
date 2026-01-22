@@ -146,7 +146,7 @@ class _ProfileDashboardState extends State<ProfileDashboard> {
                       // Navigate to payment methods
                     },
                     onOrderHistoryPressed: () =>
-                        Navigator.pushNamed(context, AppRoutes.orderTracking),
+                        Navigator.pushNamed(context, AppRoutes.orderHistory),
                     onFavoritesPressed: () {
                       // Navigate to favorites
                     },

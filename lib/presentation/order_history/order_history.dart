@@ -34,6 +34,7 @@ class _OrderHistoryState extends State<OrderHistory> {
   String _searchQuery = '';
   bool _isLoading = false;
   bool _isLoadingMore = false;
+  String? _errorMessage;
 
   List<Map<String, dynamic>> _allOrders = [];
   List<Map<String, dynamic>> _filteredOrders = [];
@@ -110,6 +111,7 @@ class _OrderHistoryState extends State<OrderHistory> {
       OrderStatus.READY: const Color(0xFF9B59B6),
       OrderStatus.ASSIGNED: const Color(0xFFE67E22),
       OrderStatus.REACHED_RESTAURANT: const Color(0xFF1ABC9C),
+      OrderStatus.HANDED_OVER: const Color(0xFF8E44AD),
       OrderStatus.PICKED_UP: const Color(0xFF34495E),
     };
 
@@ -121,7 +123,7 @@ class _OrderHistoryState extends State<OrderHistory> {
       'restaurantImage':
           'https://images.unsplash.com/photo-1552342294-b6cac11f3cec', // Placeholder
       'restaurantImageLabel': 'Restaurant Image',
-      'orderDate': DateTime.parse(order.createdAt),
+      'orderDate': DateTime.tryParse(order.createdAt) ?? DateTime.now(),
       'itemCount': order.items.length,
       'totalAmount': order.totalAmount,
       'status': displayStatus,
@@ -375,6 +377,7 @@ class _OrderHistoryState extends State<OrderHistory> {
             _allOrders = state.orders.map(_mapOrderModelToMap).toList();
             _applyFilters();
             _isLoading = false;
+            _errorMessage = null;
           });
         } else if (state is OrderRepeated) {
           setState(() => _isLoading = false);
@@ -389,12 +392,18 @@ class _OrderHistoryState extends State<OrderHistory> {
             ),
           );
         } else if (state is OrderError) {
-          setState(() => _isLoading = false);
+          setState(() {
+            _isLoading = false;
+            _errorMessage = state.message;
+          });
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message)),
           );
         } else if (state is OrderLoading) {
-          setState(() => _isLoading = true);
+          setState(() {
+            _isLoading = true;
+            _errorMessage = null;
+          });
         }
       },
       builder: (context, state) {
@@ -427,63 +436,68 @@ class _OrderHistoryState extends State<OrderHistory> {
           ),
           body: _isLoading
               ? _buildLoadingState()
-              : _filteredOrders.isEmpty
-                  ? EmptyOrdersWidget(
-                      onExplorePressed: () =>
-                          Navigator.pushNamed(context, '/home-dashboard'),
-                    )
-                  : RefreshIndicator(
-                      onRefresh: _refreshOrders,
-                      child: ListView.builder(
-                        controller: _scrollController,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 16),
-                        itemCount:
-                            _filteredOrders.length + (_isLoadingMore ? 1 : 0),
-                        itemBuilder: (context, index) {
-                          if (index == _filteredOrders.length) {
-                            return _buildLoadingMoreIndicator();
-                          }
+              : _errorMessage != null
+                  ? _buildErrorState(_errorMessage!)
+                  : _filteredOrders.isEmpty
+                      ? EmptyOrdersWidget(
+                          onExplorePressed: () =>
+                              Navigator.pushNamed(context, '/home-dashboard'),
+                        )
+                      : RefreshIndicator(
+                          onRefresh: _refreshOrders,
+                          child: ListView.builder(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 16),
+                            itemCount: _filteredOrders.length +
+                                (_isLoadingMore ? 1 : 0),
+                            itemBuilder: (context, index) {
+                              if (index == _filteredOrders.length) {
+                                return _buildLoadingMoreIndicator();
+                              }
 
-                          final order = _filteredOrders[index];
-                          final showDateHeader = index == 0 ||
-                              !_isSameDay(order['orderDate'],
-                                  _filteredOrders[index - 1]['orderDate']);
+                              final order = _filteredOrders[index];
+                              final showDateHeader = index == 0 ||
+                                  !_isSameDay(order['orderDate'],
+                                      _filteredOrders[index - 1]['orderDate']);
 
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (showDateHeader) ...[
-                                Padding(
-                                  padding: EdgeInsets.only(
-                                      bottom: 12, top: index == 0 ? 0 : 24),
-                                  child: Text(
-                                    _formatDateHeader(order['orderDate']),
-                                    style: theme.textTheme.titleSmall!.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (showDateHeader) ...[
+                                    Padding(
+                                      padding: EdgeInsets.only(
+                                          bottom: 12, top: index == 0 ? 0 : 24),
+                                      child: Text(
+                                        _formatDateHeader(order['orderDate']),
+                                        style: theme.textTheme.titleSmall!
+                                            .copyWith(
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
                                     ),
+                                  ],
+                                  OrderCardWidget(
+                                    order: order,
+                                    onReorder: () => _handleReorder(order),
+                                    onRate: order['canRate']
+                                        ? () => _handleRateOrder(order)
+                                        : null,
+                                    onViewReceipt: () =>
+                                        _handleViewReceipt(order),
+                                    onGetHelp: () => _handleGetHelp(order),
+                                    onTrack: order['canTrack']
+                                        ? () => _handleTrackOrder(order)
+                                        : null,
+                                    onImageTap: () =>
+                                        _handleOrderDetails(order),
                                   ),
-                                ),
-                              ],
-                              OrderCardWidget(
-                                order: order,
-                                onReorder: () => _handleReorder(order),
-                                onRate: order['canRate']
-                                    ? () => _handleRateOrder(order)
-                                    : null,
-                                onViewReceipt: () => _handleViewReceipt(order),
-                                onGetHelp: () => _handleGetHelp(order),
-                                onTrack: order['canTrack']
-                                    ? () => _handleTrackOrder(order)
-                                    : null,
-                                onImageTap: () => _handleOrderDetails(order),
-                              ),
-                              const SizedBox(height: 12),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
+                                  const SizedBox(height: 12),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
           bottomNavigationBar: const CustomBottomBar(
             currentIndex: 2,
           ),
@@ -597,5 +611,42 @@ class _OrderHistoryState extends State<OrderHistory> {
     } else {
       return DateFormat('dd MMM yyyy').format(date);
     }
+  }
+
+  Widget _buildErrorState(String message) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.error_outline,
+              color: theme.colorScheme.error,
+              size: 64,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Oops! Something went wrong',
+              style: theme.textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: _loadOrders,
+              child: const Text('Try Again'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

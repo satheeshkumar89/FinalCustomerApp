@@ -42,7 +42,7 @@ class _ShoppingCartState extends State<ShoppingCart> {
     "semanticLabel":
         "Modern restaurant interior with wooden tables and warm lighting",
     "deliveryTime": "30-35 mins",
-    "minimumOrder": 200.0,
+    "minimumOrder": 0.0,
     "rating": 4.5
   };
 
@@ -388,8 +388,6 @@ class _ShoppingCartState extends State<ShoppingCart> {
 
   Widget _buildBottomPaymentButton(ThemeData theme, CartModel cart) {
     final total = cart.totalAmount - promoDiscount;
-    final minimumOrder = restaurantInfo["minimumOrder"] as double;
-    final isValidOrder = total >= minimumOrder;
 
     return Container(
       decoration: BoxDecoration(
@@ -408,47 +406,13 @@ class _ShoppingCartState extends State<ShoppingCart> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              isValidOrder
-                  ? Container()
-                  : Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
-                      margin: EdgeInsets.only(bottom: 2.h),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.error.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          CustomIconWidget(
-                            iconName: 'info_outline',
-                            size: 16,
-                            color: theme.colorScheme.error,
-                          ),
-                          SizedBox(width: 2.w),
-                          Expanded(
-                            child: Text(
-                              'Minimum order value is ₹${minimumOrder.toStringAsFixed(0)}',
-                              style: theme.textTheme.bodySmall!.copyWith(
-                                color: theme.colorScheme.error,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
               ElevatedButton(
-                onPressed: isValidOrder
-                    ? () {
-                        _placeOrder(cart);
-                      }
-                    : null,
+                onPressed: () {
+                  _placeOrder(cart);
+                },
                 style: ElevatedButton.styleFrom(
                   minimumSize: Size(double.infinity, 7.h),
-                  backgroundColor: isValidOrder
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.onSurfaceVariant
-                          .withValues(alpha: 0.3),
+                  backgroundColor: theme.colorScheme.primary,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -456,18 +420,14 @@ class _ShoppingCartState extends State<ShoppingCart> {
                     Text(
                       'Proceed to Pay',
                       style: theme.textTheme.titleMedium!.copyWith(
-                        color: isValidOrder
-                            ? theme.colorScheme.onPrimary
-                            : theme.colorScheme.onSurfaceVariant,
+                        color: theme.colorScheme.onPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text(
                       '₹${total.toStringAsFixed(2)}',
                       style: theme.textTheme.titleMedium!.copyWith(
-                        color: isValidOrder
-                            ? theme.colorScheme.onPrimary
-                            : theme.colorScheme.onSurfaceVariant,
+                        color: theme.colorScheme.onPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -718,27 +678,27 @@ class _ShoppingCartState extends State<ShoppingCart> {
                   textAlign: TextAlign.center,
                 ),
                 SizedBox(height: 3.h),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context); // Close dialog
-                      Navigator.pushNamedAndRemoveUntil(
-                        context,
-                        '/order-tracking',
-                        (route) => false,
-                        arguments: {'orderId': orderId},
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(vertical: 1.5.h),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: const Text('Track Order'),
-                  ),
-                ),
+                // SizedBox(
+                //   width: double.infinity,
+                //   child: ElevatedButton(
+                //     onPressed: () {
+                //       Navigator.pop(context); // Close dialog
+                //       Navigator.pushNamedAndRemoveUntil(
+                //         context,
+                //         '/order-tracking',
+                //         (route) => false,
+                //         arguments: {'orderId': orderId},
+                //       );
+                //     },
+                //     style: ElevatedButton.styleFrom(
+                //       padding: EdgeInsets.symmetric(vertical: 1.5.h),
+                //       shape: RoundedRectangleBorder(
+                //         borderRadius: BorderRadius.circular(8),
+                //       ),
+                //     ),
+                //     child: const Text('Track Order'),
+                //   ),
+                // ),
                 SizedBox(height: 1.h),
                 TextButton(
                   onPressed: () {

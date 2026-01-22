@@ -203,13 +203,7 @@ class _RestaurantDetailsState extends State<RestaurantDetails>
           BlocListener<CartBloc, CartState>(
             listener: (context, state) {
               if (state is CartItemAdded) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Item added to cart successfully'),
-                    duration: Duration(seconds: 1),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
+                // Item added successfully
               } else if (state is CartError) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(

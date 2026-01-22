@@ -55,9 +55,14 @@ class ApiClient {
         queryParameters: queryParameters,
       );
 
+      final requestHeaders = _getHeaders(additionalHeaders: headers);
+      print("🌐 GET Request: $uri");
+      print(
+          "🛡️ Headers: ${requestHeaders.keys.join(', ')} (Auth: ${requestHeaders.containsKey('Authorization')})");
+
       final response = await _client.get(
         uri,
-        headers: _getHeaders(additionalHeaders: headers),
+        headers: requestHeaders,
       );
 
       return _handleResponse<T>(response, fromJson);
@@ -154,8 +159,11 @@ class ApiClient {
     try {
       jsonResponse = jsonDecode(body);
     } catch (e) {
+      print("❌ JSON Parse Error: $e");
+      print(
+          "🔴 Response content that failed: ${body.length > 500 ? body.substring(0, 500) + '...' : body}");
       throw ApiException(
-        message: 'Failed to parse response',
+        message: 'Failed to parse response (Status: $statusCode)',
         statusCode: statusCode,
       );
     }

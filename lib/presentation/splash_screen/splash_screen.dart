@@ -16,11 +16,7 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<double> _scaleAnimation;
-  late Animation<double> _fadeAnimation;
+class _SplashScreenState extends State<SplashScreen> {
   bool _isInitialized = false;
   bool _hasError = false;
   bool _hasNavigated = false; // Prevent multiple navigations
@@ -28,32 +24,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-    _setupAnimations();
     _initializeApp();
-  }
-
-  /// Setup logo animations
-  void _setupAnimations() {
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 1500),
-      vsync: this,
-    );
-
-    _scaleAnimation = Tween<double>(begin: 0.5, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeOutBack,
-      ),
-    );
-
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeIn,
-      ),
-    );
-
-    _animationController.forward();
   }
 
   /// Initialize app services and determine navigation
@@ -146,7 +117,6 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   void dispose() {
-    _animationController.dispose();
     super.dispose();
   }
 
@@ -155,12 +125,12 @@ class _SplashScreenState extends State<SplashScreen>
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    // Hide status bar on Android, match brand color on iOS
+    // Set status bar to be light for white background
     SystemChrome.setSystemUIOverlayStyle(
-      SystemUiOverlayStyle(
+      const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
       ),
     );
 
@@ -175,137 +145,18 @@ class _SplashScreenState extends State<SplashScreen>
         }
       },
       child: Scaffold(
-        body: Container(
-          width: double.infinity,
-          height: double.infinity,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                colorScheme.primary,
-                colorScheme.primaryContainer,
-                colorScheme.secondary,
-              ],
-              stops: const [0.0, 0.5, 1.0],
-            ),
-          ),
-          child: SafeArea(
+        backgroundColor: Colors.white,
+        body: SafeArea(
+          child: Center(
             child: _hasError
                 ? _buildErrorView(theme, colorScheme)
-                : _buildLogoView(theme, colorScheme),
+                : Image.asset(
+                    'assets/images/applogo.png',
+                    width: 200,
+                    height: 200,
+                    fit: BoxFit.contain,
+                  ),
           ),
-        ),
-      ),
-    );
-  }
-
-  /// Build main logo view with animations
-  Widget _buildLogoView(ThemeData theme, ColorScheme colorScheme) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Spacer(flex: 2),
-        // Animated logo
-        AnimatedBuilder(
-          animation: _animationController,
-          builder: (context, child) {
-            return Transform.scale(
-              scale: _scaleAnimation.value,
-              child: Opacity(
-                opacity: _fadeAnimation.value,
-                child: child,
-              ),
-            );
-          },
-          child: _buildLogo(colorScheme),
-        ),
-        const SizedBox(height: 24),
-        // App name
-        AnimatedBuilder(
-          animation: _fadeAnimation,
-          builder: (context, child) {
-            return Opacity(
-              opacity: _fadeAnimation.value,
-              child: child,
-            );
-          },
-          child: Text(
-            'DFD',
-            style: theme.textTheme.headlineLarge!.copyWith(
-              color: colorScheme.onPrimary,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        AnimatedBuilder(
-          animation: _fadeAnimation,
-          builder: (context, child) {
-            return Opacity(
-              opacity: _fadeAnimation.value,
-              child: child,
-            );
-          },
-          child: Text(
-            'Delicious food, delivered fast',
-            style: theme.textTheme.bodyMedium!.copyWith(
-              color: colorScheme.onPrimary.withValues(alpha: 0.9),
-              letterSpacing: 0.5,
-            ),
-          ),
-        ),
-        const Spacer(flex: 2),
-        // Loading indicator
-        if (!_isInitialized)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 48),
-            child: SizedBox(
-              width: 32,
-              height: 32,
-              child: CircularProgressIndicator(
-                strokeWidth: 3,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  colorScheme.onPrimary.withValues(alpha: 0.9),
-                ),
-              ),
-            ),
-          ),
-        if (_isInitialized)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 48),
-            child: CustomIconWidget(
-              iconName: 'check_circle',
-              color: colorScheme.onPrimary,
-              size: 32,
-            ),
-          ),
-      ],
-    );
-  }
-
-  /// Build logo widget
-  Widget _buildLogo(ColorScheme colorScheme) {
-    return Container(
-      width: 120,
-      height: 120,
-      decoration: BoxDecoration(
-        color: colorScheme.onPrimary,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Center(
-        child: CustomIconWidget(
-          iconName: 'restaurant',
-          color: colorScheme.primary,
-          size: 64,
         ),
       ),
     );
@@ -321,14 +172,14 @@ class _SplashScreenState extends State<SplashScreen>
           children: [
             CustomIconWidget(
               iconName: 'error_outline',
-              color: colorScheme.onPrimary,
+              color: colorScheme.error,
               size: 64,
             ),
             const SizedBox(height: 24),
             Text(
               'Connection Error',
               style: theme.textTheme.headlineSmall!.copyWith(
-                color: colorScheme.onPrimary,
+                color: colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
               ),
               textAlign: TextAlign.center,
@@ -337,7 +188,7 @@ class _SplashScreenState extends State<SplashScreen>
             Text(
               'Unable to connect to server. Please check your internet connection and try again.',
               style: theme.textTheme.bodyMedium!.copyWith(
-                color: colorScheme.onPrimary.withValues(alpha: 0.9),
+                color: colorScheme.onSurface.withValues(alpha: 0.9),
               ),
               textAlign: TextAlign.center,
             ),
@@ -345,8 +196,8 @@ class _SplashScreenState extends State<SplashScreen>
             ElevatedButton(
               onPressed: _retryInitialization,
               style: ElevatedButton.styleFrom(
-                backgroundColor: colorScheme.onPrimary,
-                foregroundColor: colorScheme.primary,
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                 shape: RoundedRectangleBorder(
@@ -358,14 +209,14 @@ class _SplashScreenState extends State<SplashScreen>
                 children: [
                   CustomIconWidget(
                     iconName: 'refresh',
-                    color: colorScheme.primary,
+                    color: colorScheme.onPrimary,
                     size: 20,
                   ),
                   const SizedBox(width: 8),
                   Text(
                     'Retry',
                     style: theme.textTheme.labelLarge!.copyWith(
-                      color: colorScheme.primary,
+                      color: colorScheme.onPrimary,
                     ),
                   ),
                 ],
